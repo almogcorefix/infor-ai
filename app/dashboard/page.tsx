@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { 
@@ -18,6 +19,7 @@ import {
   Building2
 } from 'lucide-react'
 import { mockBusinesses, mockAccounts, mockApplications, mockCommunications, getBusinessById, getAccountsByBusinessId, getApplicationsByBusinessId, getCommunicationsByBusinessId } from '@/lib/mock-data'
+import INFORMAProcessTracker from '@/components/onboarding/infor-ma-process-tracker'
 
 export default function Dashboard() {
   // Mock current user business (in real app, this would come from auth)
@@ -26,17 +28,19 @@ export default function Dashboard() {
   const applications = getApplicationsByBusinessId(currentBusiness.id)
   const communications = getCommunicationsByBusinessId(currentBusiness.id)
 
-  const totalBalance = accounts.reduce((sum, acc) => sum + acc.balance, 0)
-  const pendingApplications = applications.filter(app => app.status === 'pending' || app.status === 'under_review').length
+  // AI-Enhanced M&A focused metrics
+  const currentValuation = 12500000 // $12.5M estimated valuation
+  const processStage = "Smart Data Room Setup" // Current M&A stage
+  const daysInProcess = 6 // Days since starting AI-enhanced M&A process
   const unreadMessages = communications.filter(comm => !comm.isRead).length
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'approved': return 'text-green-600 bg-green-50'
-      case 'pending': return 'text-yellow-600 bg-yellow-50'
-      case 'under_review': return 'text-blue-600 bg-blue-50'
+      case 'approved': return 'text-infor-gold bg-infor-light-gold/20'
+      case 'pending': return 'text-infor-dark-blue bg-infor-light-blue/20'
+      case 'under_review': return 'text-infor-blue bg-infor-light-blue/20'
       case 'rejected': return 'text-red-600 bg-red-50'
-      default: return 'text-gray-600 bg-gray-50'
+      default: return 'text-infor-gray bg-infor-light-gray/20'
     }
   }
 
@@ -51,23 +55,28 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-infor-white via-infor-light-gray/10 to-infor-white">
       {/* Navigation */}
-      <nav className="bg-white border-b">
+      <nav className="bg-infor-white border-b border-infor-light-gray">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-4">
-              <Link href="/" className="flex items-center text-gray-600 hover:text-gray-900">
+              <Link href="/" className="flex items-center text-infor-gray hover:text-infor-navy font-infor">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Home
               </Link>
-              <div className="flex items-center space-x-2">
-                <Brain className="h-8 w-8 text-blue-600" />
-                <span className="text-2xl font-bold text-gray-900">Infor-AI</span>
+              <div className="flex items-center">
+                <Image 
+                  src="/logo.png" 
+                  alt="INFOR-AI Logo" 
+                  width={120} 
+                  height={40} 
+                  className="h-10 w-auto object-contain" 
+                />
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-600">Welcome, {currentBusiness.name}</span>
+              <span className="text-sm text-infor-gray font-infor">Welcome, {currentBusiness.name}</span>
               <Link href="/back-office">
                 <Button variant="outline" size="sm">Banker View</Button>
               </Link>
@@ -79,53 +88,53 @@ export default function Dashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Business Dashboard</h1>
-          <p className="text-gray-600">Manage your accounts, track applications, and communicate with your banking team.</p>
+          <h1 className="text-3xl font-bold text-infor-navy mb-2 font-infor">M&A Dashboard</h1>
+          <p className="text-infor-gray font-infor">Track your M&A process progress and stay updated on key milestones.</p>
         </div>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
+              <CardTitle className="text-sm font-medium">Estimated Valuation</CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">${totalBalance.toLocaleString()}</div>
-              <p className="text-xs text-muted-foreground">Across all accounts</p>
+              <div className="text-2xl font-bold">${(currentValuation / 1000000).toFixed(1)}M</div>
+              <p className="text-xs text-muted-foreground">Preliminary range: $10M - $15M</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Applications</CardTitle>
+              <CardTitle className="text-sm font-medium">Current Stage</CardTitle>
               <FileText className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{pendingApplications}</div>
-              <p className="text-xs text-muted-foreground">In review process</p>
+              <div className="text-2xl font-bold">{processStage}</div>
+              <p className="text-xs text-muted-foreground">Phase 2 of 7 • AI-Accelerated</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Unread Messages</CardTitle>
+              <CardTitle className="text-sm font-medium">Days in Process</CardTitle>
+              <Clock className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{daysInProcess}</div>
+              <p className="text-xs text-muted-foreground">Est. 56-84 days total (AI-Enhanced)</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Updates</CardTitle>
               <MessageSquare className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{unreadMessages}</div>
-              <p className="text-xs text-muted-foreground">From your banker</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Business Score</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">A+</div>
-              <p className="text-xs text-muted-foreground">Excellent rating</p>
+              <p className="text-xs text-muted-foreground">New messages</p>
             </CardContent>
           </Card>
         </div>
@@ -133,6 +142,9 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-6">
+            {/* M&A Process Tracker */}
+            <INFORMAProcessTracker currentStep="data_room" />
+
             {/* Business Profile */}
             <Card>
               <CardHeader>
@@ -294,27 +306,31 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            {/* AI Insights */}
+            {/* INFOR AI M&A Insights */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center">
-                  <Brain className="h-5 w-5 mr-2 text-blue-600" />
-                  AI Insights
+                  <Brain className="h-5 w-5 mr-2 text-infor-blue" />
+                  ARIA M&A Insights
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <div className="p-3 bg-green-50 rounded-lg">
-                    <p className="text-sm font-medium text-green-800">Cash Flow Optimization</p>
-                    <p className="text-xs text-green-600">Consider a line of credit to smooth seasonal variations</p>
+                  <div className="p-3 bg-infor-gold/20 rounded-lg border border-infor-gold/30">
+                    <p className="text-sm font-medium text-infor-navy">Valuation Opportunity</p>
+                    <p className="text-xs text-infor-gray">SaaS multiples at 6-12x revenue - optimal exit window detected via Capital IQ Pro analysis</p>
                   </div>
-                  <div className="p-3 bg-blue-50 rounded-lg">
-                    <p className="text-sm font-medium text-blue-800">Growth Opportunity</p>
-                    <p className="text-xs text-blue-600">Your revenue growth qualifies you for expansion financing</p>
+                  <div className="p-3 bg-infor-light-blue/20 rounded-lg border border-infor-blue/30">
+                    <p className="text-sm font-medium text-infor-navy">Strategic Buyers Identified</p>
+                    <p className="text-xs text-infor-gray">PitchBook analysis shows 47 potential acquirers in your sector - outreach ready</p>
                   </div>
-                  <div className="p-3 bg-purple-50 rounded-lg">
-                    <p className="text-sm font-medium text-purple-800">Tax Optimization</p>
-                    <p className="text-xs text-purple-600">Schedule a consultation for Q4 tax planning strategies</p>
+                  <div className="p-3 bg-purple-50 rounded-lg border border-purple-200">
+                    <p className="text-sm font-medium text-purple-800">AI Process Acceleration</p>
+                    <p className="text-xs text-purple-600">ARIA's AI reduces total M&A timeline from 6 months to 8-12 weeks (70% faster)</p>
+                  </div>
+                  <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+                    <p className="text-sm font-medium text-green-800">Phase 2 In Progress</p>
+                    <p className="text-xs text-green-600">Robin AI organizing 847 documents - Data Room 85% complete, ready for Phase 3</p>
                   </div>
                 </div>
               </CardContent>
